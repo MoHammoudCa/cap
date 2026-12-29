@@ -5,7 +5,9 @@ import SignupForm from "./SignupForm";
 
 const AuthContainer = () => {
   const [isLogin, setIsLogin] = useState(true);
-  const [userData, setUserData] = useState({ email: "", password: "" }); // Store signed-up data
+  const [userData, setUserData] = useState(
+    import.meta.env.VITE_DEMO ? { email: "demo@example.com", password: "demo" } : { email: "", password: "" }
+  ); // Store signed-up data
   const navigate = useNavigate();
 
   // Navigate to the appropriate URL based on isLogin state

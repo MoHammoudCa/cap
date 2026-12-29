@@ -1,7 +1,7 @@
 import Footer from "../components/Footer";
 import Loader from "../components/Loader";
 import Navbar from "../components/Navbar";
-import { Parallax } from "react-parallax";
+import { Link } from "react-router-dom";
 
 const About = () => {
 	return (
@@ -135,9 +135,9 @@ const About = () => {
 							Whether you're looking to discover amazing events or promote your own, 
 							Fun.LB is your ultimate event platform in Lebanon.
 						</p>
-						<a href="/signup" className="btn btn-primary tm-btn-big">
+						<Link to="/signup" className="btn btn-primary tm-btn-big">
 							Get Started Now
-						</a>
+						</Link>
 					</div>
 				</div>
 			</div>

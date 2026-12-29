@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { FaEnvelope } from "react-icons/fa";
 import api from "../api/axios";
 
@@ -32,10 +32,10 @@ const Navbar = () => {
 			<div style={{ height: "35px" }}></div>
 			<nav className="navbar fixed-top navbar-expand-lg bg-light">
 				<div className="container-fluid">
-					<a className="navbar-brand" href="/">
+					<Link className="navbar-brand" to="/">
 						<i className="fas fa-dice mr-2"></i>
 						FunLB
-					</a>
+					</Link>
 					<button
 						className="navbar-toggler"
 						type="button"
@@ -50,51 +50,51 @@ const Navbar = () => {
 					<div className="collapse navbar-collapse" id="navbarSupportedContent">
 						<ul className="navbar-nav ml-auto mb-2 mb-lg-0">
 							<li className="nav-item">
-								<a
+								<Link
 									className={`nav-link nav-link-1 ${isActive("/") ? "active" : ""}`}
-									href="/"
+									to="/"
 								>
 									Home
-								</a>
+								</Link>
 							</li>
 							<li className="nav-item">
-								<a
+								<Link
 									className={`nav-link nav-link-2 ${isActive("/my-events") ? "active" : ""}`}
-									href="/my-events"
+									to="/my-events"
 								>
 									My Events
-								</a>
+								</Link>
 							</li>
 							<li className="nav-item">
-								<a
+								<Link
 									className={`nav-link nav-link-3 ${isActive("/about") ? "active" : ""}`}
-									href="/about"
+									to="/about"
 								>
 									About
-								</a>
+								</Link>
 							</li>
 							<li className="nav-item">
-								<a
+								<Link
 									className={`nav-link nav-link-4 ${isActive("/profile") ? "active" : ""}`}
-									href="/profile"
+									to="/profile"
 								>
 									Profile
-								</a>
+								</Link>
 							</li>
 
 							{/* Inbox link only if user is logged in */}
 							{userId && (
 								<li className="nav-item">
-									<a
+									<Link
 										className={`nav-link nav-link-5 ${isActive("/inbox") ? "active" : ""}`}
-										href="/inbox"
+										to="/inbox"
 									>
 										<FaEnvelope className="mr-1" />
 										Inbox{" "}
 										{unreadCount > 0 && (
 											<span className="badge bg-danger">{unreadCount}</span>
 										)}
-									</a>
+									</Link>
 								</li>
 							)}
 						</ul>

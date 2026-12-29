@@ -117,7 +117,7 @@ const EditEvent = () => {
         if (!formData.categories) newErrors.categories = "At least one category is required";
         if (!formData.capacity) newErrors.capacity = "Capacity is required";
         else if (isNaN(formData.capacity)) newErrors.capacity = "Must be a number";
-        if (!formData.price) newErrors.price = "Price is required";
+        if (formData.price === "" || formData.price == null) newErrors.price = "Price is required";
         else if (isNaN(formData.price)) newErrors.price = "Must be a number";
         return newErrors;
     };

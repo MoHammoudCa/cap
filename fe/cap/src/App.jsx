@@ -20,11 +20,13 @@ import EventAttendeesPage from "./pages/EventAttendeesPage";
 import AttendedEventsPage from "./pages/AttendedEventsPage";
 import AuthContainer from "./components/AuthContainer";
 import LoginForm from "./components/LoginForm";
+import DemoNote from "./demo/DemoNote";
 import SignupForm from "./components/SignupForm";
 
 const App = () => {
+	// on GitHub Pages the site sits under /cap/
 	return (
-		<Router>
+		<Router basename={import.meta.env.BASE_URL.replace(/\/$/, "")}>
 			<Routes>
 				<Route path="/" element={<Home />} />
 				<Route path="/photo/:id" element={<PhotoDetailPage />} />
@@ -49,6 +51,7 @@ const App = () => {
 				<Route path="/event/:id/attendees" element={<EventAttendeesPage/>}/>
 				<Route path="/user/:userId/attended-events" element={<AttendedEventsPage/>} />		
 			</Routes>
+			{import.meta.env.VITE_DEMO && <DemoNote />}
 		</Router>
 	);
 };

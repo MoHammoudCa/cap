@@ -40,10 +40,12 @@ const Footer = () => {
                 <i className="fas fa-map-marker-alt mr-2"></i>
                 Beirut, Lebanon
               </li>
-              <li className="mb-2">
-                <i className="fas fa-phone mr-2"></i>
-                +961 70 554 528
-              </li>
+              {!import.meta.env.VITE_DEMO && (
+                <li className="mb-2">
+                  <i className="fas fa-phone mr-2"></i>
+                  +961 70 554 528
+                </li>
+              )}
               <li className="mb-2">
                 <i className="fas fa-envelope mr-2"></i>
                 info@funlb.com

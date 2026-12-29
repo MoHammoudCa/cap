@@ -201,7 +201,7 @@ const EventItem = ({ event, onDelete, onUpdate, showActions = false }) => {
                                     style={{ width: "30px", height: "30px", objectFit: "cover" }}
                                 />
                                 <span className="text-muted small">
-                                    `<strong className="ms-2">{event.organizer.name}</strong>
+                                    <strong className="ms-2">{event.organizer.name}</strong>
                                 </span>
                             </Link>
                         </div>

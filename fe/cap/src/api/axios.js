@@ -29,10 +29,15 @@ api.interceptors.response.use(
 		if (error.response?.status === 401 && !error.config?.url?.startsWith("/auth/")) {
 			localStorage.removeItem("token");
 			localStorage.removeItem("user");
-			window.location.href = "/login";
+			window.location.href = `${import.meta.env.BASE_URL}login`;
 		}
 		return Promise.reject(error);
 	}
 );
+
+// the demo build answers requests in the browser, see src/demo
+if (import.meta.env.VITE_DEMO) {
+	api.defaults.adapter = async (config) => (await import("../demo/server")).answer(config);
+}
 
 export default api;

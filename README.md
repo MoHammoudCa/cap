@@ -4,6 +4,8 @@ A site for finding and organizing events. You can browse events, sign up for the
 
 The front end is React (`fe/cap`), the backend is Spring Boot (`funlb`), and the data is in PostgreSQL.
 
+**[Try the demo](https://mohammoudca.github.io/cap/)**. It opens signed in, with made-up events. Nothing you do there is saved or sent anywhere.
+
 ## Run it on your computer
 
 You need Java 21, Maven, Node 22 and a PostgreSQL database. [Neon](https://neon.tech) has a free one.
@@ -28,6 +30,10 @@ You need Java 21, Maven, Node 22 and a PostgreSQL database. [Neon](https://neon.
 4. Open http://localhost:5173.
 
 Picture uploads need an imgBB key in `.env`. Everything else works without it.
+
+## The demo
+
+GitHub Pages can only host the front end, so the demo has no backend. `fe/cap/src/demo` answers the requests in the browser with sample data instead. `npm run build:demo` builds it, and every push to `main` publishes it.
 
 ## Keys and passwords
 
