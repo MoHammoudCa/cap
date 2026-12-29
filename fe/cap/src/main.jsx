@@ -5,7 +5,6 @@ import "./assets/css/bootstrap.min.css";
 import "./assets/css/login.css";
 import "./assets/fontawesome/css/all.min.css";
 import "./assets/css/templatemo-style.css";
-import "./assets/js/plugins.js";
 import "./assets/css/profile.css";
 import "@fortawesome/fontawesome-free/css/all.min.css";
 import "./assets/css/addEvent.css";
