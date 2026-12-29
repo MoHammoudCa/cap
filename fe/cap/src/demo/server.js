@@ -3,8 +3,9 @@
 import { AxiosError } from "axios";
 import { sample } from "./data";
 import { demoUser } from "./session";
+import { NOTIFIER_ID } from "../lib/format";
 
-const KEY = "funlb.demo.data";
+const KEY = "funlb.demo.data2";
 let db;
 try {
 	db = JSON.parse(sessionStorage.getItem(KEY));
@@ -34,7 +35,7 @@ const has = (list, row) => list.some(same(row));
 const add = (list, row) => { if (!has(list, row)) list.push(row); };
 const drop = (name, row) => { db[name] = db[name].filter((x) => !same(row)(x)); };
 const notify = (title, content) =>
-	db.messages.unshift({ id: newId(), senderId: "funlb", recipientId: demoUser.id, title, content, timestamp: new Date().toISOString(), read: false });
+	db.messages.unshift({ id: newId(), senderId: NOTIFIER_ID, recipientId: demoUser.id, title, content, timestamp: new Date().toISOString(), read: false });
 
 const asDataUrl = (file) => new Promise((done, fail) => {
 	const reader = new FileReader();
