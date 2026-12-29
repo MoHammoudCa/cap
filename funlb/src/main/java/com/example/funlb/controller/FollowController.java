@@ -3,6 +3,7 @@ package com.example.funlb.controller;
 import com.example.funlb.dto.FollowRequest;
 import com.example.funlb.entity.Follow;
 import com.example.funlb.service.FollowService;
+import com.example.funlb.security.CurrentUser;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -19,23 +20,12 @@ public class FollowController {
     @Autowired
     private FollowService followService;
 
-    @GetMapping
-    public List<Follow> getAllFollows() {
-        return followService.getAllFollows();
-    }
-
-    @GetMapping("/{id}")
-    public ResponseEntity<Follow> getFollowById(@PathVariable UUID id) {
-        Follow follow = followService.getFollowById(id);
-        if (follow != null) {
-            return ResponseEntity.ok(follow);
-        } else {
-            return ResponseEntity.notFound().build();
-        }
-    }
+    @Autowired
+    private CurrentUser currentUser;
 
     @PostMapping
     public Follow createFollow(@RequestBody FollowRequest request) {
+        currentUser.mustBe(request.getFollowerId());
         return followService.createFollow(request.getFollowerId(), request.getFollowedId());
     }
 
@@ -43,6 +33,8 @@ public class FollowController {
     public ResponseEntity<Void> deleteFollow(
             @RequestParam UUID followerId,
             @RequestParam UUID followedId) {
+        // you can unfollow someone, or remove a follower of yours
+        if (!currentUser.is(followedId)) currentUser.mustBe(followerId);
         followService.deleteFollow(followerId, followedId);
         return ResponseEntity.noContent().build();
     }
@@ -51,6 +43,7 @@ public class FollowController {
     public ResponseEntity<Map<String, Boolean>> checkFollowStatus(
             @RequestParam UUID followerId,
             @RequestParam UUID followedId) {
+        currentUser.mustBe(followerId);
         boolean isFollowing = followService.isFollowing(followerId, followedId);
         return ResponseEntity.ok(Collections.singletonMap("isFollowing", isFollowing));
     }

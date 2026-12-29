@@ -68,6 +68,10 @@ public class AuthController {
 
     @PostMapping("/signup")
     public ResponseEntity<?> registerUser(@RequestBody User user) {
+        if (user.getEmail() == null || user.getEmail().isBlank()
+                || user.getPassword() == null || user.getPassword().length() < 8) {
+            return ResponseEntity.badRequest().body("Error: Email and a password of at least 8 characters are required");
+        }
         if (userRepository.existsByEmail(user.getEmail())) {
             return ResponseEntity.badRequest().body("Error: Email is already taken!");
         }
@@ -77,7 +81,7 @@ public class AuthController {
                 .email(user.getEmail())
                 .password(encoder.encode(user.getPassword()))
                 .name(user.getName())
-                .role(user.getRole() != null ? user.getRole() : "USER") // Default role
+                .role("USER") // never taken from the request, or anyone could sign up as an admin
                 .build();
 
         userRepository.save(newUser);

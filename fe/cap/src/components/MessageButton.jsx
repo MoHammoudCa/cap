@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Button, Modal, Form, Alert } from 'react-bootstrap';
-import axios from 'axios';
+import api from "../api/axios";
 
 const MessageButton = ({ organizerId, currentUserId }) => {
     const [show, setShow] = useState(false);
@@ -23,7 +23,7 @@ const MessageButton = ({ organizerId, currentUserId }) => {
         setError(''); // Clear any previous errors
         try {
             // Send message request
-            const response = await axios.post('http://localhost:8080/api/messages', {
+            const response = await api.post('/messages', {
                 senderId: currentUserId,
                 recipientId: organizerId,
                 title: title,

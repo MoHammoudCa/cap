@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const api = axios.create({
-	baseURL: "http://localhost:8080/api", //import.meta.env.API_BASE_URL, // Your Spring Boot backend URL
+	baseURL: import.meta.env.VITE_API_URL || "http://localhost:8080/api",
 	headers: {
 		"Content-Type": "application/json",
 	},
@@ -25,7 +25,8 @@ api.interceptors.request.use(
 api.interceptors.response.use(
 	(response) => response,
 	(error) => {
-		if (error.response?.status === 401) {
+		// a wrong password is also a 401, and the login form shows that itself
+		if (error.response?.status === 401 && !error.config?.url?.startsWith("/auth/")) {
 			localStorage.removeItem("token");
 			localStorage.removeItem("user");
 			window.location.href = "/login";

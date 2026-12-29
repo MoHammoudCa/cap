@@ -18,7 +18,7 @@ import LikedEventsPage from "./pages/LikedEventsPage";
 import InboxPage from "./pages/InboxPage";
 import EventAttendeesPage from "./pages/EventAttendeesPage";
 import AttendedEventsPage from "./pages/AttendedEventsPage";
-import AuthContainer from "./components/authContainer";
+import AuthContainer from "./components/AuthContainer";
 import LoginForm from "./components/LoginForm";
 import SignupForm from "./components/SignupForm";
 

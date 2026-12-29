@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import api from "../api/axios";
+import { uploadImage } from "../api/images";
 import Navbar from "../components/Navbar";
 import '../assets/css/addEvent.css';
 
@@ -97,19 +98,8 @@ const EditEvent = () => {
 
         setIsSubmitting(true);
         try {
-            const imgbbUrl = `https://api.imgbb.com/1/upload?key=b76b2619b45c9ba98787c8a173723e7c`;
-            const formData = new FormData();
-            formData.append("image", file);
-
-            const response = await fetch(imgbbUrl, {
-                method: "POST",
-                body: formData,
-            });
-
-            const data = await response.json();
-            if (!data.success) throw new Error("Image upload failed");
-
-            setFormData(prev => ({ ...prev, image: data.data.url }));
+            const url = await uploadImage(file);
+            setFormData(prev => ({ ...prev, image: url }));
         } catch (error) {
             console.error("Image upload error:", error);
             setErrors({ image: "Failed to upload image" });

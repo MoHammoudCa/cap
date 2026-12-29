@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.UUID;
 
 public interface LikeRepository extends JpaRepository<Like, UUID> {
+    void deleteByEventId(UUID eventId);
     boolean existsByUserIdAndEventId(UUID userId, UUID eventId);
 
     void deleteByUserIdAndEventId(UUID userId, UUID eventId);

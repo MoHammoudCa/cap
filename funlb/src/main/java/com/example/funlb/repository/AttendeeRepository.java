@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.UUID;
 
 public interface AttendeeRepository extends JpaRepository<Attendee, UUID> {
+    void deleteByEventId(UUID eventId);
     boolean existsByUserIdAndEventId(UUID userId, UUID eventId);
 
     int countByEventId(UUID eventId);

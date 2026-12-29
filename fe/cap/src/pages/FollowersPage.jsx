@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
-import axios from "axios";
+import api from "../api/axios";
 import { FiSearch } from "react-icons/fi";
 import { FaUserFriends, FaTimes } from "react-icons/fa";
 import Navbar from "../components/Navbar";
@@ -20,10 +20,10 @@ const FollowersPage = () => {
     const fetchFollowers = async () => {
       try {
         setLoading(true);
-        const response = await axios.get(`http://localhost:8080/api/follows/followers/${userId}`);
+        const response = await api.get(`/follows/followers/${userId}`);
         const followersWithDetails = await Promise.all(
           response.data.map(async (followerId) => {
-            const userResponse = await axios.get(`http://localhost:8080/api/users/${followerId}`);
+            const userResponse = await api.get(`/users/${followerId}`);
             return userResponse.data;
           })
         );
@@ -54,7 +54,7 @@ const FollowersPage = () => {
 
   const handleUnfollow = async (followerId) => {
     try {
-      await axios.delete(`http://localhost:8080/api/follows`, {
+      await api.delete(`/follows`, {
         params: { followerId, followedId: userId }
       });
       setFollowers(followers.filter(user => user.id !== followerId));

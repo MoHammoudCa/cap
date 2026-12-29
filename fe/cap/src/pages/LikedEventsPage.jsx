@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import axios from "axios";
+import api from "../api/axios";
 import { FaHeart } from "react-icons/fa";
 import { parseISO, isAfter, isBefore, format } from "date-fns";
 import Navbar from "../components/Navbar";
@@ -41,8 +41,8 @@ const LikedEventsPage = () => {
     const fetchLikedEvents = async () => {
       try {
         setLoading(true);
-        const response = await axios.get(
-          `http://localhost:8080/api/likes/user-events/${userId}`,
+        const response = await api.get(
+          `/likes/user-events/${userId}`,
           { headers: { Authorization: `Bearer ${token}` } }
         );
         
@@ -72,8 +72,8 @@ const LikedEventsPage = () => {
 
   const handleUnlike = async (eventId) => {
     try {
-      await axios.delete(
-        `http://localhost:8080/api/likes`,
+      await api.delete(
+        `/likes`,
         {
           params: { userId, eventId },
           headers: { Authorization: `Bearer ${token}` }

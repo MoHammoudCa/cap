@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import EventItem from "./EventItem";
 import SearchAndFilter from "./Search&Filter";
-import axios from "axios";
+import api from "../api/axios";
 import Loader from "./Loader";
 
 const Events = () => {
@@ -41,8 +41,8 @@ const Events = () => {
 			setLoading(true);
 			setError(null);
 			try {
-				const response = await axios.get(
-					"http://localhost:8080/api/events/"
+				const response = await api.get(
+					"/events/"
 				);
 
 				const normalizedEvents = Array.isArray(response.data)

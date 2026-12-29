@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import axios from 'axios';
+import api from "../api/axios";
 import Navbar from '../components/Navbar';
 import { FaEnvelope, FaEnvelopeOpen, FaSearch, FaTimes } from 'react-icons/fa';
 import Loader from '../components/Loader';
@@ -19,7 +19,7 @@ const InboxPage = () => {
     useEffect(() => {
         const fetchMessages = async () => {
             try {
-                const response = await axios.get(`http://localhost:8080/api/messages/inbox/${currentUserId}`);
+                const response = await api.get(`/messages/inbox/${currentUserId}`);
                 if (Array.isArray(response.data)) {
                     setMessages(response.data);
                     setFilteredMessages(response.data);
@@ -39,7 +39,7 @@ const InboxPage = () => {
 
         const fetchUnreadCount = async () => {
             try {
-                const response = await axios.get(`http://localhost:8080/api/messages/unread-count/${currentUserId}`);
+                const response = await api.get(`/messages/unread-count/${currentUserId}`);
                 setUnreadCount(Number(response.data) || 0);
             } catch (error) {
                 console.error("Failed to fetch unread count:", error);
@@ -70,7 +70,7 @@ const InboxPage = () => {
         try {
             // Mark as read if unread
             if (!message.read) {
-                await axios.put(`http://localhost:8080/api/messages/${message.id}/read`);
+                await api.put(`/messages/${message.id}/read`);
                 setUnreadCount(prev => prev - 1);
                 setMessages(prev => prev.map(msg => 
                     msg.id === message.id ? { ...msg, read: true } : msg

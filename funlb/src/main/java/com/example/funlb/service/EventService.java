@@ -19,18 +19,24 @@ public class EventService {
     private final MessageRepository messageRepository;
     private final FollowRepository followRepository;
     private final AttendeeRepository attendeeRepository;
+    private final LikeRepository likeRepository;
+    private final CommentRepository commentRepository;
     private static final UUID EVENT_NOTIFIER_ID = UUID.fromString("12c93775-2273-4b80-8fa7-ac4e03deb396");
 
     public EventService(EventRepository eventRepository,
                         UserRepository userRepository,
                         MessageRepository messageRepository,
                         FollowRepository followRepository,
-                        AttendeeRepository attendeeRepository) {
+                        AttendeeRepository attendeeRepository,
+                        LikeRepository likeRepository,
+                        CommentRepository commentRepository) {
         this.eventRepository = eventRepository;
         this.userRepository = userRepository;
         this.messageRepository = messageRepository;
         this.followRepository = followRepository;
         this.attendeeRepository = attendeeRepository;
+        this.likeRepository = likeRepository;
+        this.commentRepository = commentRepository;
     }
 
     public List<Event> getAllEvents() {
@@ -84,6 +90,10 @@ public class EventService {
                 "Event Canceled: " + event.getTitle(),
                 "The event '" + event.getTitle() + "' has been canceled by the organizer.");
 
+        // these point at the event, and the database refuses to delete it while they exist
+        attendeeRepository.deleteByEventId(id);
+        likeRepository.deleteByEventId(id);
+        commentRepository.deleteByEventId(id);
         eventRepository.delete(event);
     }
 

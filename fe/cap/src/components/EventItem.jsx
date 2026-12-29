@@ -10,7 +10,7 @@ import {
   FaHourglassHalf,
   FaUserCheck
 } from "react-icons/fa";
-import axios from "axios";
+import api from "../api/axios";
 import { parseISO, isAfter, isBefore, format } from "date-fns";
 
 const EventItem = ({ event, onDelete, onUpdate, showActions = false }) => {
@@ -84,10 +84,10 @@ const EventItem = ({ event, onDelete, onUpdate, showActions = false }) => {
                 // Check like status
                 if (currentUserId) {
                     const [likeStatusRes, attendanceStatusRes] = await Promise.all([
-                        axios.get(`http://localhost:8080/api/likes/status`, {
+                        api.get(`/likes/status`, {
                             params: { userId: currentUserId, eventId: event.id }
                         }),
-                        axios.get(`http://localhost:8080/api/attendees/check`, {
+                        api.get(`/attendees/check`, {
                             params: { userId: currentUserId, eventId: event.id }
                         })
                     ]);
@@ -98,8 +98,8 @@ const EventItem = ({ event, onDelete, onUpdate, showActions = false }) => {
                 
                 // Get counts
                 const [likesCountRes, attendanceCountRes] = await Promise.all([
-                    axios.get(`http://localhost:8080/api/likes/count/${event.id}`),
-                    axios.get(`http://localhost:8080/api/attendees/count/${event.id}`)
+                    api.get(`/likes/count/${event.id}`),
+                    api.get(`/attendees/count/${event.id}`)
                 ]);
                 
                 setLikesCount(likesCountRes.data.count);
@@ -118,13 +118,13 @@ const EventItem = ({ event, onDelete, onUpdate, showActions = false }) => {
         
         try {
             if (isLiked) {
-                await axios.delete(`http://localhost:8080/api/likes`, {
+                await api.delete(`/likes`, {
                     params: { userId: currentUserId, eventId: event.id }
                 });
                 setIsLiked(false);
                 setLikesCount(prev => prev - 1);
             } else {
-                await axios.post(`http://localhost:8080/api/likes`, null, {
+                await api.post(`/likes`, null, {
                     params: { userId: currentUserId, eventId: event.id }
                 });
                 setIsLiked(true);
@@ -140,7 +140,7 @@ const EventItem = ({ event, onDelete, onUpdate, showActions = false }) => {
     const handleDelete = async () => {
         if (window.confirm("Are you sure you want to delete this event?")) {
             try {
-                await axios.delete(`http://localhost:8080/api/events/${event.id}`, {
+                await api.delete(`/events/${event.id}`, {
                     headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
                 });
                 onDelete(event.id);

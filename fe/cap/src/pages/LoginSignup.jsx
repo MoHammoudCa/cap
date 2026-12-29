@@ -1,5 +1,5 @@
 import React from "react";
-import AuthContainer from "../components/authContainer";
+import AuthContainer from "../components/AuthContainer";
 
 const LoginSignup = () => {
   return <AuthContainer />;

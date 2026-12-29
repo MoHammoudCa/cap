@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
-import axios from "axios";
+import api from "../api/axios";
 import { FiSearch } from "react-icons/fi";
 import { FaUserFriends, FaTimes, FaUserTimes } from "react-icons/fa";
 import Navbar from "../components/Navbar";
@@ -22,15 +22,15 @@ const EventAttendeesPage = () => {
             try {
                 setLoading(true);
                 const [eventRes, attendeesRes] = await Promise.all([
-                    axios.get(`http://localhost:8080/api/events/${id}`),
-                    axios.get(`http://localhost:8080/api/attendees/event/${id}`)
+                    api.get(`/events/${id}`),
+                    api.get(`/attendees/event/${id}`)
                 ]);
                 
                 setEventDetails(eventRes.data);
                 
                 const attendeesWithDetails = await Promise.all(
                     attendeesRes.data.map(async (attendee) => {
-                        const userResponse = await axios.get(`http://localhost:8080/api/users/${attendee.user.id}`);
+                        const userResponse = await api.get(`/users/${attendee.user.id}`);
                         return { ...userResponse.data, attendeeId: attendee.id }; // Include attendee ID for removal
                     })
                 );
@@ -62,7 +62,7 @@ const EventAttendeesPage = () => {
 
     const handleRemoveAttendee = async (attendeeId, userId) => {
         try {
-            await axios.delete(`http://localhost:8080/api/attendees`, {
+            await api.delete(`/attendees`, {
                 params: { userId, eventId: id }
             });
             // Remove the attendee from both lists

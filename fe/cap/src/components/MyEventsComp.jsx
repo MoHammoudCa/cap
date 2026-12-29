@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import EventItem from "./EventItem";
 import SearchAndFilter from "./Search&Filter";
-import axios from "axios";
+import api from "../api/axios";
 import Loader from "./Loader";
 
 const MyEventsComp = () => {
@@ -43,8 +43,8 @@ const MyEventsComp = () => {
     try {
       if (!userId) throw new Error("User not logged in");
 
-      const response = await axios.get(
-        `http://localhost:8080/api/events/user/${userId}`,
+      const response = await api.get(
+        `/events/user/${userId}`,
         {
           headers: {
             Authorization: `Bearer ${localStorage.getItem("token")}`,

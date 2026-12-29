@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { FaEnvelope } from "react-icons/fa";
-import axios from "axios";
+import api from "../api/axios";
 
 const Navbar = () => {
 	const location = useLocation();
@@ -17,7 +17,7 @@ const Navbar = () => {
 		if (userId) {
 			const fetchUnreadCount = async () => {
 				try {
-					const response = await axios.get(`http://localhost:8080/api/messages/unread-count/${userId}`);
+					const response = await api.get(`/messages/unread-count/${userId}`);
 					setUnreadCount(response.data);
 				} catch (error) {
 					console.error("Error fetching unread count:", error);

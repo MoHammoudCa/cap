@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
-import axios from "axios";
+import api from "../api/axios";
 import EventItem from "./EventItem";
 import SearchAndFilter from "./Search&Filter";
 import { FaUserPlus, FaUserCheck } from "react-icons/fa";
@@ -47,7 +47,7 @@ const OrganizerProfileComp = () => {
   const checkFollowStatus = async () => {
     if (!currentUserId) return;
     try {
-      const response = await axios.get(`http://localhost:8080/api/follows/status`, {
+      const response = await api.get(`/follows/status`, {
         params: { followerId: currentUserId, followedId: id }
       });
       setIsFollowing(response.data.isFollowing);
@@ -58,7 +58,7 @@ const OrganizerProfileComp = () => {
 
   const fetchFollowersCount = async () => {
     try {
-      const response = await axios.get(`http://localhost:8080/api/follows/count/${id}`);
+      const response = await api.get(`/follows/count/${id}`);
       setFollowersCount(response.data.count);
     } catch (error) {
       console.error("Error fetching followers count:", error);
@@ -71,13 +71,13 @@ const OrganizerProfileComp = () => {
 
     try {
       if (isFollowing) {
-        await axios.delete(`http://localhost:8080/api/follows`, {
+        await api.delete(`/follows`, {
           params: { followerId: currentUserId, followedId: id }
         });
         setIsFollowing(false);
         setFollowersCount(prev => prev - 1);
       } else {
-        await axios.post(`http://localhost:8080/api/follows`, {
+        await api.post(`/follows`, {
           followerId: currentUserId,
           followedId: id
         });
@@ -97,8 +97,8 @@ const OrganizerProfileComp = () => {
         setLoading(true);
 
         const [organizerRes, eventsRes] = await Promise.all([
-          axios.get(`http://localhost:8080/api/users/${id}`),
-          axios.get(`http://localhost:8080/api/events/user/${id}`)
+          api.get(`/users/${id}`),
+          api.get(`/events/user/${id}`)
         ]);
 
         setOrganizer(organizerRes.data);

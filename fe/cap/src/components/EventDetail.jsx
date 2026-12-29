@@ -13,7 +13,7 @@ import {
   FaTimes,
   FaUserFriends 
 } from "react-icons/fa";
-import axios from "axios";
+import api from "../api/axios";
 import { parseISO, isAfter, isBefore, format } from "date-fns";
 import EventItem from "./EventItem";
 import '../assets/css/eventDetails.css';
@@ -60,11 +60,11 @@ const EventDetail = () => {
     try {
       setLoading(true);
       const [eventRes, attendanceRes, countRes] = await Promise.all([
-        axios.get(`http://localhost:8080/api/events/${id}`),
-        currentUserId ? axios.get(`http://localhost:8080/api/attendees/check`, {
+        api.get(`/events/${id}`),
+        currentUserId ? api.get(`/attendees/check`, {
           params: { userId: currentUserId, eventId: id }
         }) : { data: false },
-        axios.get(`http://localhost:8080/api/attendees/count/${id}`)
+        api.get(`/attendees/count/${id}`)
       ]);
 
       const normalizedEvent = normalizeEvent(eventRes.data);
@@ -82,9 +82,7 @@ const EventDetail = () => {
 
   const fetchSimilarEvents = async (currentEvent) => {
     try {
-      const response = await fetch(`http://localhost:8080/api/events/`);
-      if (!response.ok) throw new Error("Could not fetch events");
-      const allEvents = await response.json();
+      const { data: allEvents } = await api.get("/events/");
       
 
 	  const now = new Date();
@@ -141,14 +139,14 @@ const EventDetail = () => {
       setIsLoadingAttendance(true);
       
       if (modalAction === 'register') {
-        await axios.post(`http://localhost:8080/api/attendees`, null, {
+        await api.post(`/attendees`, null, {
           params: { userId: currentUserId, eventId: id }
         });
         setIsAttending(true);
         setAttendanceCount(prev => prev + 1);
         setShowConfirmModal(false);
       } else {
-        await axios.delete(`http://localhost:8080/api/attendees`, {
+        await api.delete(`/attendees`, {
           params: { userId: currentUserId, eventId: id }
         });
         setIsAttending(false);

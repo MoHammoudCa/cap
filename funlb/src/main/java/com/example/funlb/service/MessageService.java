@@ -3,7 +3,9 @@ package com.example.funlb.service;
 import com.example.funlb.entity.Message;
 import com.example.funlb.repository.MessageRepository;
 import com.example.funlb.repository.UserRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -39,9 +41,10 @@ public class MessageService {
         return messageRepository.countByRecipientIdAndIsReadFalse(userId);
     }
 
-    public Message markAsRead(UUID messageId) {
+    public Message markAsRead(UUID messageId, UUID readerId) {
         Message message = messageRepository.findById(messageId)
-                .orElseThrow(() -> new RuntimeException("Message not found"));
+                .filter(m -> m.getRecipient().getId().equals(readerId))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Message not found"));
         message.setRead(true);
         return messageRepository.save(message);
     }

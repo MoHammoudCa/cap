@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import axios from "axios";
+import api from "../api/axios";
 import { FaCheckCircle } from "react-icons/fa";
 import Navbar from "../components/Navbar";
 import { parseISO, isAfter, isBefore, format } from "date-fns";
@@ -39,8 +39,8 @@ const AttendancePage = () => {
     const fetchAttendanceEvents = async () => {
       try {
         setLoading(true);
-        const response = await axios.get(
-          `http://localhost:8080/api/attendees/user/${userId}/ended`
+        const response = await api.get(
+          `/attendees/user/${userId}/ended`
                 );
 
         // Add status to each event

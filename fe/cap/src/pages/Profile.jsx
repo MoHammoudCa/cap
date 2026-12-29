@@ -10,7 +10,8 @@ import {
   FaSignOutAlt,
   FaCamera 
 } from "react-icons/fa";
-import axios from "axios";
+import api from "../api/axios";
+import { uploadImage as uploadToImgbb } from "../api/images";
 import EventItem from "../components/EventItem";
 import Loader from "../components/Loader";
 
@@ -47,11 +48,11 @@ const Profile = () => {
       try {
         const [userResponse, followersResponse, followingResponse, 
                likedEventsResponse, attendedEventsResponse] = await Promise.all([
-          axios.get(`http://localhost:8080/api/users/${userId}`),
-          axios.get(`http://localhost:8080/api/follows/followers/${userId}`),
-          axios.get(`http://localhost:8080/api/follows/following/${userId}`),
-          axios.get(`http://localhost:8080/api/likes/user/${userId}`),
-          axios.get(`http://localhost:8080/api/attendees/user/${userId}/ended/count`)
+          api.get(`/users/${userId}`),
+          api.get(`/follows/followers/${userId}`),
+          api.get(`/follows/following/${userId}`),
+          api.get(`/likes/user/${userId}`),
+          api.get(`/attendees/user/${userId}/ended/count`)
         ]);
 
         setUser(userResponse.data);
@@ -73,8 +74,8 @@ const Profile = () => {
 
     const fetchRegisteredEvents = async () => {
       try {
-        const response = await axios.get(
-          `http://localhost:8080/api/attendees/user/${userId}/upcoming`,
+        const response = await api.get(
+          `/attendees/user/${userId}/upcoming`,
           { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } }
         );
         
@@ -122,44 +123,8 @@ const Profile = () => {
   const uploadImage = async (file) => {
     setIsUploading(true);
     try {
-      const imgbbUrl = `https://api.imgbb.com/1/upload?key=b76b2619b45c9ba98787c8a173723e7c`;
-      const formData = new FormData();
-      formData.append("image", file);
-  
-      const imgbbResponse = await fetch(imgbbUrl, {
-        method: "POST",
-        body: formData,
-      });
-  
-      const imgbbData = await imgbbResponse.json();
-  
-      if (!imgbbData.success) {
-        throw new Error("Image upload to imgBB failed");
-      }
-  
-      const imageUrl = imgbbData.data.url;
-  
-      const token = localStorage.getItem("token");
-      const updateResponse = await fetch(
-        `http://localhost:8080/api/users/${userId}`,
-        {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            ...user,
-            profilePicture: imageUrl,
-          }),
-        }
-      );
-  
-      if (!updateResponse.ok) {
-        const errorData = await updateResponse.json();
-        throw new Error(errorData.message || "Failed to update profile");
-      }
-  
-      const updatedUser = await updateResponse.json();
+      const profilePicture = await uploadToImgbb(file);
+      const { data: updatedUser } = await api.put(`/users/${userId}`, { name: user.name, profilePicture });
       setUser(updatedUser);
       alert("Profile picture updated successfully!");
     } catch (err) {
