@@ -3,13 +3,13 @@
 	<head>
 		<meta charset="UTF-8" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-		<meta name="theme-color" content="#ffffff" />
-		<meta name="description" content="Find events around Lebanon and save your spot: concerts, hikes, workshops and nights out." />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<title>FunLB</title>
 	</head>
 	<body>
 		<div id="root"></div>
+		<!-- jQuery and Bootstrap for the menu. Not imported in main.jsx, because the bundler breaks it -->
+		<script src="%BASE_URL%plugins.js"></script>
 		<script type="module" src="/src/main.jsx"></script>
 	</body>
 </html>

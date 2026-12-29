@@ -1,11 +1,22 @@
-import { Navigate, Outlet, useLocation } from "react-router-dom";
+import { Navigate, Outlet } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 
-const ProtectedRoute = () => {
-	const { user } = useAuth();
-	const location = useLocation();
-	// remember where they were headed, so logging in brings them back
-	return user ? <Outlet /> : <Navigate to="/login" replace state={{ from: location.pathname }} />;
+const ProtectedRoute = ({ roles = [] }) => {
+	const { user, loading } = useAuth();
+
+	if (loading) {
+		return <div>Loading...</div>;
+	}
+
+	if (!user) {
+		return <Navigate to="/login" replace />;
+	}
+
+	if (roles.length > 0 && !roles.includes(user.role)) {
+		return <Navigate to="/unauthorized" replace />;
+	}
+
+	return <Outlet />;
 };
 
 export default ProtectedRoute;

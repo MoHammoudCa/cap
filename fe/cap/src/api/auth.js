@@ -2,24 +2,25 @@ import api from "./axios";
 
 export const login = async (email, password) => {
 	try {
-		return (await api.post("/auth/signin", { email, password })).data;
+		const response = await api.post("/auth/signin", { email, password });
+		return response.data;
 	} catch (error) {
-		throw error.response?.data || error;
+		console.log(error);
+
+		throw error.response?.data || error.message;
 	}
 };
 
-export const register = async (details) => {
+export const register = async (userData) => {
 	try {
-		return (await api.post("/auth/signup", details)).data;
+		const response = await api.post("/auth/signup", userData);
+		return response.data;
 	} catch (error) {
-		throw error.response?.data || error;
+		throw error.response?.data || error.message;
 	}
 };
 
 export const getCurrentUser = () => {
-	try {
-		return JSON.parse(localStorage.getItem("user"));
-	} catch {
-		return null;
-	}
+	const user = localStorage.getItem("user");
+	return user ? JSON.parse(user) : null;
 };

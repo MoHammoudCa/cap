@@ -1,94 +1,286 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
-import { FiCamera, FiLogOut } from "react-icons/fi";
-import api from "../api/axios";
-import { uploadImage } from "../api/images";
+import React, { useEffect, useState, useRef } from "react";
+import Navbar from "../components/Navbar";
 import { useAuth } from "../context/AuthContext";
-import EventGrid from "../components/EventGrid";
-import { useFeedback } from "../ui/feedback";
-import Avatar from "../ui/Avatar";
-import { Empty, Failed, Skeleton } from "../ui/State";
-import { useAsync, useTitle } from "../lib/hooks";
+import { Link } from "react-router-dom";
+import { 
+  FaUserFriends, 
+  FaHeart, 
+  FaCalendarAlt, 
+  FaCheckCircle,
+  FaSignOutAlt,
+  FaCamera 
+} from "react-icons/fa";
+import api from "../api/axios";
+import { uploadImage as uploadToImgbb } from "../api/images";
+import EventItem from "../components/EventItem";
+import Loader from "../components/Loader";
 
 const Profile = () => {
-	useTitle("Your profile");
-	const { user, logout } = useAuth();
-	const { toast } = useFeedback();
-	const [uploading, setUploading] = useState(false);
+  const userId = JSON.parse(localStorage.getItem("user")).id;
+  const [user, setUser] = useState({});
+  const { id, name, email, role, profilePicture, created_at } = user;
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [isHovering, setIsHovering] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+  const [stats, setStats] = useState({
+    followersCount: 0,
+    followingCount: 0,
+    likedEventsCount: 0,
+    attendedEventsCount: 0,
+    followersList: [],
+    followingList: [],
+    likedEventsList: []
+  });
+  const [registeredEvents, setRegisteredEvents] = useState([]);
+  const [loadingEvents, setLoadingEvents] = useState(true);
+  const fileInputRef = useRef(null);
+  const { logout } = useAuth();
 
-	const profile = useAsync(async () => {
-		const get = (path) => api.get(path).then((r) => r.data);
-		const [me, followers, following, liked, attended, upcoming] = await Promise.all([
-			get(`/users/${user.id}`), get(`/follows/followers/${user.id}`), get(`/follows/following/${user.id}`),
-			get(`/likes/user/${user.id}`), get(`/attendees/user/${user.id}/ended/count`), get(`/attendees/user/${user.id}/upcoming`),
-		]);
-		return {
-			me, followers: followers.length, following: following.length, liked: liked.length, attended,
-			upcoming: upcoming.map((a) => a.event).sort((a, b) => new Date(a.date) - new Date(b.date)),
-		};
-	}, [user.id]);
+  const formattedDate = new Date(created_at).toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
 
-	const changePhoto = async (e) => {
-		const file = e.target.files[0];
-		e.target.value = "";
-		if (!file) return;
-		if (!file.type.startsWith("image/") || file.size > 5 * 1024 * 1024) {
-			return toast("Choose a picture under 5 MB.", { error: true });
-		}
-		setUploading(true);
-		try {
-			const profilePicture = await uploadImage(file);
-			const { data } = await api.put(`/users/${user.id}`, { name: profile.data.me.name, profilePicture });
-			profile.setData((p) => ({ ...p, me: data }));
-			toast("Profile picture updated");
-		} catch {
-			toast("Couldn't update your picture. Try again.", { error: true });
-		}
-		setUploading(false);
-	};
+  useEffect(() => {
+    const fetchProfileData = async () => {
+      try {
+        const [userResponse, followersResponse, followingResponse, 
+               likedEventsResponse, attendedEventsResponse] = await Promise.all([
+          api.get(`/users/${userId}`),
+          api.get(`/follows/followers/${userId}`),
+          api.get(`/follows/following/${userId}`),
+          api.get(`/likes/user/${userId}`),
+          api.get(`/attendees/user/${userId}/ended/count`)
+        ]);
 
-	if (profile.error) return <div className="container"><Failed what="your profile" onRetry={profile.reload} /></div>;
-	if (!profile.data) return <div className="container stack" aria-busy="true"><Skeleton height={230} /><Skeleton height={300} /></div>;
-	const { me, upcoming } = profile.data;
+        setUser(userResponse.data);
+        setStats({
+          followersCount: followersResponse.data.length,
+          followingCount: followingResponse.data.length,
+          likedEventsCount: likedEventsResponse.data.length,
+          attendedEventsCount: attendedEventsResponse.data,
+          followersList: followersResponse.data,
+          followingList: followingResponse.data,
+          likedEventsList: likedEventsResponse.data
+        });
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
 
-	const stat = (to, number, label) => <Link to={to}><b>{number}</b><span>{label}</span></Link>;
+    const fetchRegisteredEvents = async () => {
+      try {
+        const response = await api.get(
+          `/attendees/user/${userId}/upcoming`,
+          { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } }
+        );
+        
+        const sortedEvents = response.data
+          .map(attendance => attendance.event)
+          .sort((a, b) => new Date(a.date) - new Date(b.date));
+        
+        setRegisteredEvents(sortedEvents);
+      } catch (err) {
+        console.error("Error fetching registered events:", err);
+      } finally {
+        setLoadingEvents(false);
+      }
+    };
 
-	return (
-		<div className="container stack">
-			<section className="panel">
-				<div className="who">
-					<div className="photo">
-						<Avatar person={me} size={96} />
-						<label>
-							<FiCamera aria-hidden="true" />
-							<span className="sr-only">{uploading ? "Uploading your picture" : "Change your picture"}</span>
-							<input className="sr-only" type="file" accept="image/*" onChange={changePhoto} disabled={uploading} />
-						</label>
-					</div>
-					<div className="who__text">
-						<h1>{me.name}</h1>
-						<p className="muted">{me.email}</p>
-					</div>
-					<button type="button" className="btn btn--ghost" onClick={logout}><FiLogOut aria-hidden="true" /> Log out</button>
-				</div>
-				<nav className="stats" aria-label="Your activity">
-					{stat(`/user/${user.id}/followers`, profile.data.followers, "Followers")}
-					{stat(`/user/${user.id}/following`, profile.data.following, "Following")}
-					{stat(`/user/${user.id}/liked-events`, profile.data.liked, "Liked events")}
-					{stat(`/user/${user.id}/attended-events`, profile.data.attended, "Attended")}
-				</nav>
-			</section>
+    fetchProfileData();
+    fetchRegisteredEvents();
+  }, [userId]);
 
-			<section className="stack">
-				<h2>You're going to</h2>
-				<EventGrid events={upcoming} empty={
-					<Empty title="Nothing booked yet" action={<Link className="btn" to="/">Find an event</Link>}>
-						Events you reserve a spot for show up here.
-					</Empty>
-				} />
-			</section>
-		</div>
-	);
+  const handleLogout = async () => {
+    await logout();
+  };
+
+  const handleImageClick = () => {
+    fileInputRef.current.click();
+  };
+
+  const handleImageChange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    if (!file.type.match("image.*")) {
+      alert("Please select an image file (JPEG, PNG, etc.)");
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      alert("Image size should be less than 5MB");
+      return;
+    }
+
+    await uploadImage(file);
+  };
+
+  const uploadImage = async (file) => {
+    setIsUploading(true);
+    try {
+      const profilePicture = await uploadToImgbb(file);
+      const { data: updatedUser } = await api.put(`/users/${userId}`, { name: user.name, profilePicture });
+      setUser(updatedUser);
+      alert("Profile picture updated successfully!");
+    } catch (err) {
+      console.error("Error:", err);
+      setError(err.message);
+      alert(err.message || "Failed to update profile picture. Please try again.");
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+  if (loading) {
+    return <Loader></Loader>;
+  }
+
+  if (error) {
+    return <div>Error: {error}</div>;
+  }
+
+  return (
+    <>
+      <Navbar />
+      <div className="profile-container">
+        <div className="profile-card">
+          <div className="profile-header">
+            <div
+              className="avatar-container"
+              onMouseEnter={() => setIsHovering(true)}
+              onMouseLeave={() => setIsHovering(false)}
+              onClick={handleImageClick}
+            >
+              <img
+                src={
+                  profilePicture ||
+                  `https://ui-avatars.com/api/?name=${encodeURIComponent(
+                    name
+                  )}&background=random`
+                }
+                alt={name}
+                className="profile-avatar"
+              />
+              {isHovering && (
+                <div className="avatar-overlay">
+                  <div className="camera-icon">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="24"
+                      height="24"
+                      viewBox="0 0 24 24"
+                      fill="white"
+                    >
+                      <path d="M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z" />
+                      <path d="M12 9c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z" />
+                    </svg>
+                  </div>
+                  <span className="change-text">Change Photo</span>
+                </div>
+              )}
+              {isUploading && (
+                <div className="uploading-overlay">
+                  <div className="spinner"></div>
+                </div>
+              )}
+            </div>
+            <h2 className="profile-name">{name}</h2>
+          </div>
+
+          {/* Stats Section */}
+          <div className="d-flex justify-content-around text-center mb-4 py-3 border-top border-bottom">
+            <div>
+              <Link to={`/user/${userId}/followers`} className="text-decoration-none text-dark">
+                <div className="fs-4 fw-bold">{stats.followersCount}</div>
+                <div className="text-muted small">
+                  <FaUserFriends className="me-1" />
+                  Followers
+                </div>
+              </Link>
+            </div>
+            <div>
+              <Link to={`/user/${userId}/following`} className="text-decoration-none text-dark">
+                <div className="fs-4 fw-bold">{stats.followingCount}</div>
+                <div className="text-muted small">
+                  <FaUserFriends className="me-1" />
+                  Following
+                </div>
+              </Link>
+            </div>
+            <div>
+              <Link to={`/user/${userId}/liked-events`} className="text-decoration-none text-dark">
+                <div className="fs-4 fw-bold">{stats.likedEventsCount}</div>
+                <div className="text-muted small">
+                  <FaHeart className="me-1" />
+                  Liked Events
+                </div>
+              </Link>
+            </div>
+            <div>
+                  <Link to={`/user/${userId}/attended-events`} className="text-decoration-none text-dark">
+                      <div className="fs-4 fw-bold">{stats.attendedEventsCount}</div>
+                      <div className="text-muted small">
+                        <FaCheckCircle className="me-1" />
+                        Attended
+                      </div>
+                    </Link>
+                  </div>
+          </div>
+
+          <div className="profile-details">
+            <div className="detail-item">
+              <span className="detail-label">Email:</span>
+              <span className="detail-value">{email}</span>
+            </div>
+          </div>
+
+          <div className="profile-actions">
+            <button className="edit-button" onClick={handleLogout}>Logout</button>
+            {/* {role === "ADMIN" && (
+              <button className="admin-button">Admin Panel</button>
+            )} */}
+          </div>
+        </div>
+      </div>
+            
+
+      <div className="container-fluid tm-container-content tm-mt-60">
+      <h2>Upcoming Events</h2>
+
+<div className="row tm-mb-90 tm-gallery">
+    {registeredEvents.length > 0 ? (
+        registeredEvents.map((event) => (
+            <EventItem 
+                key={event.id} 
+                event={event} 
+            />
+        ))
+    ) : (
+        <div className="col-12">
+            <div className="alert alert-info">
+                No events found. Register your first event!
+            </div>
+        </div>
+    )}
+</div>
+</div>
+
+
+      {/* Hidden file input */}
+      <input
+        type="file"
+        ref={fileInputRef}
+        accept="image/*"
+        style={{ display: "none" }}
+        onChange={handleImageChange}
+      />
+    </>
+  );
 };
 
 export default Profile;
