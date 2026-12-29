@@ -1,4 +1,5 @@
 import { demoUser } from "./session";
+import { NOTIFIER_ID } from "../lib/format";
 
 // everyone and everything here is made up
 const cover = (name) => `${import.meta.env.BASE_URL}demo/${name}.svg`;
@@ -29,7 +30,7 @@ export const sample = () => {
 		person("nour", "Nour Khalil", "#5e548e"),
 		person("ziad", "Ziad Fares", "#1f6f8b"),
 		person("maya", "Maya Rizk", "#b23a5b"),
-		person("funlb", "Fun LB", "#223344"),
+		{ ...person("funlb", "FunLB", "#15252b"), id: NOTIFIER_ID },
 	];
 
 	const event = (id, organizerId, title, categories, image, location, date, capacity, price, description) =>
@@ -72,7 +73,7 @@ export const sample = () => {
 		],
 		messages: [
 			{ id: "m1", senderId: "lina", recipientId: "me", title: "Book swap", content: "Can I bring two boxes of books? My shelves are full.", timestamp: at(-1, 18, 20), read: false },
-			{ id: "m2", senderId: "funlb", recipientId: "me", title: "Attendance Confirmation: Sunset on the beach", content: "You have successfully registered for the event 'Sunset on the beach'.", timestamp: at(-3, 12), read: true },
+			{ id: "m2", senderId: NOTIFIER_ID, recipientId: "me", title: "Attendance Confirmation: Sunset on the beach", content: "You have successfully registered for the event 'Sunset on the beach'.", timestamp: at(-3, 12), read: true },
 		],
 	};
 };

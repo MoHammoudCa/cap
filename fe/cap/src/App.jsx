@@ -1,59 +1,52 @@
-import React from "react";
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
-import Home from "./pages/Home";
-import PhotoDetailPage from "./pages/EventDetailPage";
-import LoginSignup from "./pages/LoginSignup";
-import Profile from "./pages/Profile";
-import AddEvent from "./pages/AddEvent";
-import EventDetailPage from "./pages/EventDetailPage";
+import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
+import Shell from "./components/layout/Shell";
 import ProtectedRoute from "./components/layout/ProtectedRoute";
+import Home from "./pages/Home";
+import EventPage from "./pages/EventPage";
+import Organizer from "./pages/Organizer";
 import About from "./pages/About";
+import Auth from "./pages/Auth";
+import AddEvent from "./pages/AddEvent";
+import EditEvent from "./pages/EditEvent";
 import MyEvents from "./pages/MyEvents";
-import LogoutPage from "./pages/logout";
-import OrganizerProfilePage from "./pages/OrganizerProfilePage";
-import EditEvent from "./components/EditEvent";
-import FollowersPage from "./pages/FollowersPage";
-import FollowingPage from "./pages/FollowingPage";
-import LikedEventsPage from "./pages/LikedEventsPage";
-import InboxPage from "./pages/InboxPage";
-import EventAttendeesPage from "./pages/EventAttendeesPage";
-import AttendedEventsPage from "./pages/AttendedEventsPage";
-import AuthContainer from "./components/AuthContainer";
-import LoginForm from "./components/LoginForm";
-import DemoNote from "./demo/DemoNote";
-import SignupForm from "./components/SignupForm";
+import Profile from "./pages/Profile";
+import Inbox from "./pages/Inbox";
+import People from "./pages/People";
+import SavedEvents from "./pages/SavedEvents";
+import Attendees from "./pages/Attendees";
+import NotFound from "./pages/NotFound";
 
-const App = () => {
+const App = () => (
 	// on GitHub Pages the site sits under /cap/
-	return (
-		<Router basename={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-			<Routes>
+	<Router basename={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+		<Routes>
+			<Route element={<Shell />}>
 				<Route path="/" element={<Home />} />
-				<Route path="/photo/:id" element={<PhotoDetailPage />} />
-				<Route path="/login" element={<AuthContainer />} />
-				<Route path="/signup" element={<AuthContainer />} />
-
+				<Route path="/event/:id" element={<EventPage />} />
+				<Route path="/photo/:id" element={<EventPage />} />
+				<Route path="/organizer/:id" element={<Organizer />} />
+				<Route path="/about" element={<About />} />
+				<Route path="/login" element={<Auth mode="login" />} />
+				<Route path="/signup" element={<Auth mode="signup" />} />
 
 				<Route element={<ProtectedRoute />}>
 					<Route path="/add-event" element={<AddEvent />} />
+					<Route path="/event/:id/edit" element={<EditEvent />} />
+					<Route path="/event/:id/attendees" element={<Attendees />} />
 					<Route path="/my-events" element={<MyEvents />} />
-					<Route path="/logout" element={<LogoutPage />} />
-					<Route path="/profile/" element={<Profile />} />
+					<Route path="/profile" element={<Profile />} />
+					<Route path="/inbox" element={<Inbox />} />
+					<Route path="/user/:id/followers" element={<People kind="followers" />} />
+					<Route path="/user/:id/following" element={<People kind="following" />} />
+					<Route path="/user/:id/liked-events" element={<SavedEvents kind="liked" />} />
+					<Route path="/user/:id/attended-events" element={<SavedEvents kind="attended" />} />
 				</Route>
-				<Route path="/about" element={<About />} />
-				<Route path="/event/:id" element={<EventDetailPage />} />
-				<Route path="/event/:id/edit" element={<EditEvent />} />
-				<Route path="/organizer/:id" element={<OrganizerProfilePage />} />	
-				<Route path="/user/:id/followers" element={<FollowersPage/>}/>
-				<Route path="/user/:id/following" element={<FollowingPage/>}/>
-				<Route path="/user/:userId/liked-events" element={<LikedEventsPage />} />
-				<Route path="/inbox" element = {<InboxPage/>}/>
-				<Route path="/event/:id/attendees" element={<EventAttendeesPage/>}/>
-				<Route path="/user/:userId/attended-events" element={<AttendedEventsPage/>} />		
-			</Routes>
-			{import.meta.env.VITE_DEMO && <DemoNote />}
-		</Router>
-	);
-};
+
+				<Route path="/logout" element={<Navigate to="/profile" replace />} />
+				<Route path="*" element={<NotFound />} />
+			</Route>
+		</Routes>
+	</Router>
+);
 
 export default App;
